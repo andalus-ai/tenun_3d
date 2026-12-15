@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../viewer/chart_3d_viewer.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
 import 'package:lite_3d_core/lite_3d_core.dart';
@@ -19,9 +20,12 @@ class Streamgraph3DChartWidget extends StatefulWidget {
     super.key,
     required this.config,
     this.onCategoryTap,
+    this.visibilityListenable,
   });
 
   final Streamgraph3DChartConfig config;
+  /// Optional host visibility signal for offscreen chart lifecycle.
+  final ValueListenable<bool>? visibilityListenable;
   final ValueChanged<String>? onCategoryTap;
 
   @override
@@ -81,12 +85,6 @@ class _Streamgraph3DChartWidgetState extends State<Streamgraph3DChartWidget> {
       camera.orbitPhi,
       camera.radiusFor(_sceneRadius),
     );
-    if (widget.config.autoRotate) {
-      _controller.startRotation(rotationSpeed: 12);
-    }
-    if (widget.config.entranceAnimation) {
-      _controller.playAnimation(animationName: 'growIn', loopCount: 1);
-    }
   }
 
   @override
@@ -105,10 +103,14 @@ class _Streamgraph3DChartWidgetState extends State<Streamgraph3DChartWidget> {
     return Column(
       children: [
         Expanded(
-          child: Flutter3DViewer(
+          child: Chart3DViewer(
             key: ValueKey(_modelUrl),
             controller: _controller,
             src: _modelUrl!,
+            visibilityListenable: widget.visibilityListenable,
+            autoRotate: widget.config.autoRotate,
+            rotationSpeed: 12,
+            entranceAnimation: widget.config.entranceAnimation,
             activeGestureInterceptor: true,
             onLoad: (_) => _applyCamera(),
             onError: (err) =>
