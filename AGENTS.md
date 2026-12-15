@@ -8,9 +8,11 @@
 - Preserve the existing default visual behavior unless reduced motion, `TickerMode`, or an optional host `visibilityListenable` disables animation.
 - Treat host visibility as an optional `ValueListenable<bool>`; do not add an automatic visibility detector dependency.
 - Pause with the controller's state-preserving pause APIs. Do not use `stopRotation()` when hiding a chart because it resets camera orientation.
-- Keep controller ownership in the chart widget. The adapter/coordinator must never dispose the chart-owned controller.
+- Keep controller ownership in the chart widget. The adapter/coordinator must never dispose the chart-owned controller; do not invent a plugin disposal call unless the upstream API documents one.
+- Forward both successful model loads and load errors through `Chart3DViewer`; a failed load must clear coordinator loaded/entrance state before the host error callback runs.
+- Reset model-loaded and entrance-animation state when the source or controller is replaced, and after a failed load so retries can initialize cleanly.
 - Do not serialize runtime visibility/listenable state into chart configuration JSON.
 - Every implemented 3D chart family must expose an optional `visibilityListenable` and pass it to `Chart3DViewer`.
-- The entrance animation is one-shot per loaded model. Do not call `playAnimation()` again on visibility or `TickerMode` resume unless the controller API explicitly guarantees frame-accurate resume.
-- Reset model-loaded and entrance-animation state when the source or controller is replaced.
+- The entrance animation is one-shot per successful load. Do not call `playAnimation()` again on visibility or `TickerMode` resume unless the controller API explicitly guarantees frame-accurate resume.
 - Keep reduced-motion behavior and TickerMode gating consistent across all 3D chart families.
+- Treat upstream platform support as Android/iOS/Web stable and macOS beta; do not advertise Windows support until the dependency ships it.
