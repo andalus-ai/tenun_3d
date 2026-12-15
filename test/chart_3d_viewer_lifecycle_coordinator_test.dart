@@ -81,14 +81,47 @@ void main() {
       final fake = _FakeController();
       final lifecycle = _coordinator(fake);
 
-      // The shared binding combines reduced motion, TickerMode and host
-      // visibility into this single active signal.
       lifecycle.setActive(false);
       lifecycle.onModelLoaded();
       expect(fake.calls, ['pauseRotation', 'pauseAnimation']);
 
       lifecycle.setActive(true);
       expect(fake.calls.last, 'playAnimation:growIn:1');
+    });
+
+    test('model load error clears loaded and entrance state', () {
+      final fake = _FakeController();
+      final lifecycle = _coordinator(fake)..setActive(true);
+      lifecycle.onModelLoaded();
+      lifecycle.onModelError();
+
+      expect(lifecycle.isLoaded, isFalse);
+      expect(lifecycle.hasStartedEntranceAnimation, isFalse);
+      expect(fake.calls.sublist(fake.calls.length - 2), [
+        'pauseRotation',
+        'pauseAnimation',
+      ]);
+    });
+
+    test('failed load can retry and starts entrance once after success', () {
+      final fake = _FakeController();
+      final lifecycle = _coordinator(fake)..setActive(true);
+      lifecycle.onModelLoaded();
+      lifecycle.onModelError();
+      lifecycle.onModelLoaded();
+
+      expect(fake.calls.where((call) => call.startsWith('playAnimation')), hasLength(2));
+      expect(lifecycle.isLoaded, isTrue);
+    });
+
+    test('error before first load does not call an uninitialized controller', () {
+      final fake = _FakeController();
+      final lifecycle = _coordinator(fake);
+
+      lifecycle.onModelError();
+
+      expect(fake.calls, isEmpty);
+      expect(lifecycle.isLoaded, isFalse);
     });
 
     test('replacement model resets load and one-shot state', () {
@@ -130,6 +163,7 @@ void main() {
       lifecycle.setActive(false);
       lifecycle.resetModel();
       lifecycle.onModelLoaded();
+      lifecycle.onModelError();
 
       expect(fake.calls, hasLength(countAtDispose));
     });
