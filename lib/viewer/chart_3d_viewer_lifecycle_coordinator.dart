@@ -46,17 +46,15 @@ class Chart3DViewerLifecycleCoordinator {
     required String animationName,
   }) {
     if (_disposed) return;
-    final rotationChanged = _autoRotate != autoRotate ||
-        _rotationSpeed != rotationSpeed;
+    final optionsChanged = _autoRotate != autoRotate ||
+        _rotationSpeed != rotationSpeed ||
+        _entranceAnimation != entranceAnimation ||
+        _animationName != animationName;
     _autoRotate = autoRotate;
     _rotationSpeed = rotationSpeed;
     _entranceAnimation = entranceAnimation;
     _animationName = animationName;
-    if (_loaded && _active && (rotationChanged ||
-        _entranceAnimation != entranceAnimation ||
-        _animationName != animationName)) {
-      _apply();
-    }
+    if (_loaded && _active && optionsChanged) _apply();
   }
 
   /// Marks the current model as loaded and applies the current active gate.
