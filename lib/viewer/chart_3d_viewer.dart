@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:tenun_3d_core/tenun_3d_core.dart';
 
-import 'chart_3d_entrance_animation_gate.dart';
+import 'chart_3d_viewer_lifecycle_coordinator.dart';
+import 'flutter_3d_controller_lifecycle_adapter.dart';
 
 /// Lifecycle-aware wrapper around [Flutter3DViewer].
 ///
@@ -42,9 +43,25 @@ class Chart3DViewer extends StatefulWidget {
 class _Chart3DViewerState extends State<Chart3DViewer> {
   Chart3DVisibilityBinding? _binding;
   ValueListenable<bool>? _tickerMode;
-  final Chart3DEntranceAnimationGate _entranceGate =
-      Chart3DEntranceAnimationGate();
-  bool _loaded = false;
+  late Flutter3DControllerLifecycleAdapter _controllerAdapter;
+  late Chart3DViewerLifecycleCoordinator _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _createLifecycle();
+  }
+
+  void _createLifecycle() {
+    _controllerAdapter = Flutter3DControllerLifecycleAdapter(widget.controller);
+    _lifecycle = Chart3DViewerLifecycleCoordinator(
+      controller: _controllerAdapter,
+      autoRotate: widget.autoRotate,
+      rotationSpeed: widget.rotationSpeed,
+      entranceAnimation: widget.entranceAnimation,
+      animationName: widget.animationName,
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -59,16 +76,22 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
     final modelChanged = oldWidget.src != widget.src ||
         oldWidget.controller != widget.controller;
     if (modelChanged) {
-      _loaded = false;
-      _entranceGate.reset();
+      _lifecycle.resetModel();
+      if (oldWidget.controller != widget.controller) {
+        _lifecycle.dispose();
+        _createLifecycle();
+      }
     }
+    _lifecycle.updateOptions(
+      autoRotate: widget.autoRotate,
+      rotationSpeed: widget.rotationSpeed,
+      entranceAnimation: widget.entranceAnimation,
+      animationName: widget.animationName,
+    );
 
     if (modelChanged ||
-        oldWidget.visibilityListenable != widget.visibilityListenable ||
-        oldWidget.autoRotate != widget.autoRotate ||
-        oldWidget.entranceAnimation != widget.entranceAnimation) {
+        oldWidget.visibilityListenable != widget.visibilityListenable) {
       _updateBinding();
-      if (_loaded) _applyLifecycle(_binding?.isActive ?? false);
     }
   }
 
@@ -80,7 +103,7 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
         visibility: widget.visibilityListenable,
         tickerMode: _tickerMode,
         animationsEnabled: enabled,
-        onChanged: _applyLifecycle,
+        onChanged: _lifecycle.setActive,
       );
     } else {
       current.update(
@@ -89,40 +112,18 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
         animationsEnabled: enabled,
       );
     }
+    _lifecycle.setActive(_binding?.isActive ?? false);
   }
 
   void _handleLoad(String url) {
-    _loaded = true;
+    _lifecycle.onModelLoaded();
     widget.onLoad?.call(url);
-    _applyLifecycle(_binding?.isActive ?? false);
-  }
-
-  void _applyLifecycle(bool active) {
-    if (!_loaded) return;
-    if (!active) {
-      // Pause APIs preserve the current camera orientation and animation frame.
-      widget.controller.pauseRotation();
-      widget.controller.pauseAnimation();
-      return;
-    }
-    if (widget.autoRotate) {
-      widget.controller.startRotation(rotationSpeed: widget.rotationSpeed);
-    } else {
-      widget.controller.pauseRotation();
-    }
-    if (widget.entranceAnimation && _entranceGate.claimStart()) {
-      widget.controller.playAnimation(
-        animationName: widget.animationName,
-        loopCount: 1,
-      );
-    } else if (!widget.entranceAnimation) {
-      widget.controller.pauseAnimation();
-    }
   }
 
   @override
   void dispose() {
     _binding?.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 
