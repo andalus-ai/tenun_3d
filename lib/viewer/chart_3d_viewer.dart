@@ -41,7 +41,6 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
   Chart3DVisibilityBinding? _binding;
   ValueListenable<bool>? _tickerMode;
   bool _loaded = false;
-  bool _active = false;
 
   @override
   void didChangeDependencies() {
@@ -88,8 +87,7 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
   }
 
   void _applyLifecycle(bool active) {
-    if (!_loaded || active == _active && active) return;
-    _active = active;
+    if (!_loaded) return;
     if (!active) {
       // Pause APIs preserve the current camera orientation and animation frame.
       widget.controller.pauseRotation();
@@ -98,12 +96,16 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
     }
     if (widget.autoRotate) {
       widget.controller.startRotation(rotationSpeed: widget.rotationSpeed);
+    } else {
+      widget.controller.pauseRotation();
     }
     if (widget.entranceAnimation) {
       widget.controller.playAnimation(
         animationName: widget.animationName,
         loopCount: 1,
       );
+    } else {
+      widget.controller.pauseAnimation();
     }
   }
 
