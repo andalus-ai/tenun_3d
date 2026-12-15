@@ -1,18 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../viewer/chart_3d_viewer.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:lite_3d_core/camera/orbit_camera.dart';
 import 'package:lite_3d_core/lite_3d_core.dart';
 import 'package:tenun_3d_core/tenun_3d_core.dart';
 
-import 'bar_chart_3d_config.dart';
-
-// lib/src/chart/bar/bar_chart_3d_widget.dart
-import 'package:flutter/material.dart';
-import 'package:flutter_3d_controller/flutter_3d_controller.dart';
-import 'package:lite_3d_core/lite_3d_core.dart';
-import 'package:tenun_3d_core/tenun_3d_core.dart';
-
+import '../../viewer/chart_3d_viewer.dart';
 import 'bar_chart_3d_config.dart';
 
 /// Renders a [Bar3DChartConfig] using the new compiler architecture.
@@ -50,7 +42,7 @@ class _Bar3DChartWidgetState extends State<Bar3DChartWidget> {
   double _sceneRadius = 1;
 
   // Cache the compiler instance
-  late final BarChartCompiler _compiler;
+  late BarChartCompiler _compiler;
 
   @override
   void initState() {
