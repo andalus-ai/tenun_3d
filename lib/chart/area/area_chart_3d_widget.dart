@@ -89,12 +89,6 @@ class _Area3DChartWidgetState extends State<Area3DChartWidget> {
       camera.orbitPhi,
       camera.radiusFor(_sceneRadius),
     );
-    if (widget.config.autoRotate) {
-      _controller.startRotation(rotationSpeed: 12);
-    }
-    if (widget.config.entranceAnimation) {
-      _controller.playAnimation(animationName: 'growIn', loopCount: 1);
-    }
   }
 
   @override
