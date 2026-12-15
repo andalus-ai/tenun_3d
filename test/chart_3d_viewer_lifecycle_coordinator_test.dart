@@ -97,6 +97,10 @@ void main() {
       lifecycle.onModelLoaded();
       lifecycle.resetModel();
       expect(lifecycle.isLoaded, isFalse);
+      expect(fake.calls.sublist(fake.calls.length - 2), [
+        'pauseRotation',
+        'pauseAnimation',
+      ]);
       lifecycle.onModelLoaded();
 
       expect(fake.calls.where((call) => call.startsWith('playAnimation')), hasLength(2));
