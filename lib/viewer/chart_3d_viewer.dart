@@ -78,6 +78,10 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
     if (modelChanged) {
       _lifecycle.resetModel();
       if (oldWidget.controller != widget.controller) {
+        // The binding callback captures the coordinator instance, so rebuild
+        // the binding when its controller/coordinator is replaced.
+        _binding?.dispose();
+        _binding = null;
         _lifecycle.dispose();
         _createLifecycle();
       }
