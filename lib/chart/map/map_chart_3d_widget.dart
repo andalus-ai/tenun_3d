@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../viewer/chart_3d_viewer.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:lite_3d_core/lite_3d_core.dart';
 
@@ -15,9 +16,11 @@ import 'map_chart_3d_config.dart';
 /// (`MeshBuilder.cuboid` with the right `sizeX`/`sizeY`/`sizeZ`), so the
 /// "growIn" animation applies to every data node with no extra work.
 class Map3DChartWidget extends StatefulWidget {
-  const Map3DChartWidget({super.key, required this.config, this.onPointTap});
+  const Map3DChartWidget({super.key, required this.config, this.onPointTap, this.visibilityListenable});
 
   final Map3DChartConfig config;
+  /// Optional host visibility signal for offscreen chart lifecycle.
+  final ValueListenable<bool>? visibilityListenable;
   final ValueChanged<String>? onPointTap;
 
   @override
@@ -76,12 +79,6 @@ class _Map3DChartWidgetState extends State<Map3DChartWidget> {
       camera.orbitPhi,
       camera.radiusFor(_sceneRadius),
     );
-    if (widget.config.autoRotate) {
-      _controller.startRotation(rotationSpeed: 10);
-    }
-    if (widget.config.entranceAnimation) {
-      _controller.playAnimation(animationName: 'growIn', loopCount: 1);
-    }
   }
 
   @override
@@ -100,10 +97,14 @@ class _Map3DChartWidgetState extends State<Map3DChartWidget> {
     return Column(
       children: [
         Expanded(
-          child: Flutter3DViewer(
+          child: Chart3DViewer(
             key: ValueKey(_modelUrl),
             controller: _controller,
             src: _modelUrl!,
+            visibilityListenable: widget.visibilityListenable,
+            autoRotate: widget.config.autoRotate,
+            rotationSpeed: 10,
+            entranceAnimation: widget.config.entranceAnimation,
             activeGestureInterceptor: true,
             onLoad: (_) => _applyCamera(),
             onError: (err) =>

@@ -4,14 +4,7 @@ import 'package:lite_3d_core/camera/orbit_camera.dart';
 import 'package:lite_3d_core/lite_3d_core.dart';
 import 'package:tenun_3d_core/tenun_3d_core.dart';
 
-import 'bar_chart_3d_config.dart';
-
-// lib/src/chart/bar/bar_chart_3d_widget.dart
-import 'package:flutter/material.dart';
-import 'package:flutter_3d_controller/flutter_3d_controller.dart';
-import 'package:lite_3d_core/lite_3d_core.dart';
-import 'package:tenun_3d_core/tenun_3d_core.dart';
-
+import '../../viewer/chart_3d_viewer.dart';
 import 'bar_chart_3d_config.dart';
 
 /// Renders a [Bar3DChartConfig] using the new compiler architecture.
@@ -25,9 +18,12 @@ class Bar3DChartWidget extends StatefulWidget {
     required this.config,
     this.onCategoryTap,
     this.compiler,
+    this.visibilityListenable,
   });
 
   final Bar3DChartConfig config;
+  /// Optional host-provided visibility gate for offscreen/sliver embedding.
+  final ValueListenable<bool>? visibilityListenable;
   final ValueChanged<String>? onCategoryTap;
 
   /// Optional custom compiler (defaults to [BarChartCompiler])
@@ -46,7 +42,7 @@ class _Bar3DChartWidgetState extends State<Bar3DChartWidget> {
   double _sceneRadius = 1;
 
   // Cache the compiler instance
-  late final BarChartCompiler _compiler;
+  late BarChartCompiler _compiler;
 
   @override
   void initState() {
@@ -125,12 +121,6 @@ class _Bar3DChartWidgetState extends State<Bar3DChartWidget> {
       camera.orbitPhi,
       camera.radiusFor(_sceneRadius),
     );
-    if (widget.config.autoRotate) {
-      _controller.startRotation(rotationSpeed: 12);
-    }
-
-    // Play entrance animation if available
-    _controller.playAnimation(animationName: 'growIn', loopCount: 1);
   }
 
   @override
@@ -149,10 +139,13 @@ class _Bar3DChartWidgetState extends State<Bar3DChartWidget> {
     return Column(
       children: [
         Expanded(
-          child: Flutter3DViewer(
+          child: Chart3DViewer(
             key: ValueKey(_modelUrl),
             controller: _controller,
             src: _modelUrl!,
+            visibilityListenable: widget.visibilityListenable,
+            autoRotate: widget.config.autoRotate,
+            entranceAnimation: true,
             activeGestureInterceptor: true,
             onLoad: (_) => _applyCamera(),
             onError: (err) =>

@@ -45,3 +45,4 @@ export 'chart/waterfall/waterfall_chart_3d_config.dart';
 export 'chart/waterfall/waterfall_chart_3d_widget.dart'
     show Waterfall3DChartWidget;
 export 'registry/registries.dart' show register3DCharts;
+export 'viewer/chart_3d_viewer.dart' show Chart3DViewer;
