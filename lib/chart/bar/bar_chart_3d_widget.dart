@@ -129,12 +129,6 @@ class _Bar3DChartWidgetState extends State<Bar3DChartWidget> {
       camera.orbitPhi,
       camera.radiusFor(_sceneRadius),
     );
-    if (widget.config.autoRotate) {
-      _controller.startRotation(rotationSpeed: 12);
-    }
-
-    // Play entrance animation if available
-    _controller.playAnimation(animationName: 'growIn', loopCount: 1);
   }
 
   @override
