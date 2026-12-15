@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../viewer/chart_3d_viewer.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:tenun_3d_core/legend/chart_3d_legend.dart';
 import 'package:lite_3d_core/lite_3d_core.dart';
@@ -13,9 +14,11 @@ import 'pie_chart_3d_config.dart';
 /// underlying viewer's actual capabilities/limitations (no in-scene
 /// picking, orbit-only camera) — everything there applies here too.
 class Pie3DChartWidget extends StatefulWidget {
-  const Pie3DChartWidget({super.key, required this.config, this.onSliceTap});
+  const Pie3DChartWidget({super.key, required this.config, this.onSliceTap, this.visibilityListenable});
 
   final Pie3DChartConfig config;
+  /// Optional host-provided visibility gate for offscreen/sliver embedding.
+  final ValueListenable<bool>? visibilityListenable;
   final ValueChanged<String>? onSliceTap;
 
   @override
@@ -98,10 +101,13 @@ class _Pie3DChartWidgetState extends State<Pie3DChartWidget> {
     return Column(
       children: [
         Expanded(
-          child: Flutter3DViewer(
+          child: Chart3DViewer(
             key: ValueKey(_modelUrl),
             controller: _controller,
             src: _modelUrl!,
+            visibilityListenable: widget.visibilityListenable,
+            autoRotate: widget.config.autoRotate,
+            entranceAnimation: widget.config.entranceAnimation,
             activeGestureInterceptor: true,
             onLoad: (_) => _applyCamera(),
             onError: (err) =>
