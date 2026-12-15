@@ -77,12 +77,6 @@ class _Pie3DChartWidgetState extends State<Pie3DChartWidget> {
       camera.orbitPhi,
       camera.radiusFor(_sceneRadius),
     );
-    if (widget.config.autoRotate) {
-      _controller.startRotation(rotationSpeed: 12);
-    }
-    if (widget.config.entranceAnimation) {
-      _controller.playAnimation(animationName: 'growIn', loopCount: 1);
-    }
   }
 
   @override
