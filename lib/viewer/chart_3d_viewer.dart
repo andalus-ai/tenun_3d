@@ -124,6 +124,11 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
     widget.onLoad?.call(url);
   }
 
+  void _handleError(String error) {
+    _lifecycle.onModelError();
+    widget.onError?.call(error);
+  }
+
   @override
   void dispose() {
     _binding?.dispose();
@@ -138,6 +143,6 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
     src: widget.src,
     activeGestureInterceptor: widget.activeGestureInterceptor,
     onLoad: _handleLoad,
-    onError: widget.onError,
+    onError: _handleError,
   );
 }
