@@ -64,6 +64,21 @@ class Chart3DViewerLifecycleCoordinator {
     _apply();
   }
 
+  /// Marks the current load as failed and prevents stale lifecycle commands.
+  ///
+  /// The controller remains owned by the chart widget and the underlying
+  /// viewer plugin. This method only pauses a previously loaded model and
+  /// resets the one-shot gate so a later successful retry can start cleanly.
+  void onModelError() {
+    if (_disposed) return;
+    if (_loaded) {
+      _controller.pauseRotation();
+      _controller.pauseAnimation();
+    }
+    _loaded = false;
+    _entranceStarted = false;
+  }
+
   /// Updates the combined visibility/TickerMode/reduced-motion gate.
   void setActive(bool active) {
     if (_disposed || _active == active) return;
@@ -116,4 +131,3 @@ class Chart3DViewerLifecycleCoordinator {
     _disposed = true;
   }
 }
-
