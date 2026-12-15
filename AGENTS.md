@@ -9,5 +9,6 @@
 - Pause with the controller's state-preserving pause APIs. Do not use `stopRotation()` when hiding a chart because it resets camera orientation.
 - Keep controller ownership in the chart widget. `Chart3DViewer` owns only its lifecycle binding and must detach listeners on dispose.
 - Do not serialize runtime visibility/listenable state into chart configuration JSON.
-- When adding a new 3D chart family, expose an optional `visibilityListenable` and pass it to `Chart3DViewer`.
+- Every implemented 3D chart family must expose an optional `visibilityListenable` and pass it to `Chart3DViewer`.
+- The shared wrapper must not restart a completed entrance animation when visibility or `TickerMode` changes; preserve its progress across pauses.
 - Keep reduced-motion behavior and TickerMode gating consistent across all 3D chart families.
