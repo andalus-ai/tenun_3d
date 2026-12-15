@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../viewer/chart_3d_viewer.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:lite_3d_core/camera/orbit_camera.dart';
 import 'package:lite_3d_core/lite_3d_core.dart';
@@ -25,9 +26,12 @@ class Bar3DChartWidget extends StatefulWidget {
     required this.config,
     this.onCategoryTap,
     this.compiler,
+    this.visibilityListenable,
   });
 
   final Bar3DChartConfig config;
+  /// Optional host-provided visibility gate for offscreen/sliver embedding.
+  final ValueListenable<bool>? visibilityListenable;
   final ValueChanged<String>? onCategoryTap;
 
   /// Optional custom compiler (defaults to [BarChartCompiler])
@@ -149,10 +153,13 @@ class _Bar3DChartWidgetState extends State<Bar3DChartWidget> {
     return Column(
       children: [
         Expanded(
-          child: Flutter3DViewer(
+          child: Chart3DViewer(
             key: ValueKey(_modelUrl),
             controller: _controller,
             src: _modelUrl!,
+            visibilityListenable: widget.visibilityListenable,
+            autoRotate: widget.config.autoRotate,
+            entranceAnimation: true,
             activeGestureInterceptor: true,
             onLoad: (_) => _applyCamera(),
             onError: (err) =>
