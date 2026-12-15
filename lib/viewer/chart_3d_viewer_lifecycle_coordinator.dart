@@ -74,6 +74,10 @@ class Chart3DViewerLifecycleCoordinator {
   /// Starts a fresh lifecycle for a replacement source or controller.
   void resetModel() {
     if (_disposed) return;
+    if (_loaded) {
+      _controller.pauseRotation();
+      _controller.pauseAnimation();
+    }
     _loaded = false;
     _entranceStarted = false;
   }
