@@ -52,9 +52,10 @@ class Chart3DViewerLifecycleCoordinator {
     _rotationSpeed = rotationSpeed;
     _entranceAnimation = entranceAnimation;
     _animationName = animationName;
-    if (_loaded && _active && rotationChanged) _applyRotation();
-    if (_loaded && _active && !entranceAnimation) {
-      _controller.pauseAnimation();
+    if (_loaded && _active && (rotationChanged ||
+        _entranceAnimation != entranceAnimation ||
+        _animationName != animationName)) {
+      _apply();
     }
   }
 
