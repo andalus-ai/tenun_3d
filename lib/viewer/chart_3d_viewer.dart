@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:tenun_3d_core/tenun_3d_core.dart';
 
+import 'chart_3d_entrance_animation_gate.dart';
+
 /// Lifecycle-aware wrapper around [Flutter3DViewer].
 ///
 /// Host visibility is optional. Animation is also gated by Flutter's
@@ -40,6 +42,8 @@ class Chart3DViewer extends StatefulWidget {
 class _Chart3DViewerState extends State<Chart3DViewer> {
   Chart3DVisibilityBinding? _binding;
   ValueListenable<bool>? _tickerMode;
+  final Chart3DEntranceAnimationGate _entranceGate =
+      Chart3DEntranceAnimationGate();
   bool _loaded = false;
 
   @override
@@ -52,8 +56,15 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
   @override
   void didUpdateWidget(covariant Chart3DViewer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.visibilityListenable != widget.visibilityListenable ||
-        oldWidget.controller != widget.controller ||
+    final modelChanged = oldWidget.src != widget.src ||
+        oldWidget.controller != widget.controller;
+    if (modelChanged) {
+      _loaded = false;
+      _entranceGate.reset();
+    }
+
+    if (modelChanged ||
+        oldWidget.visibilityListenable != widget.visibilityListenable ||
         oldWidget.autoRotate != widget.autoRotate ||
         oldWidget.entranceAnimation != widget.entranceAnimation) {
       _updateBinding();
@@ -99,12 +110,12 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
     } else {
       widget.controller.pauseRotation();
     }
-    if (widget.entranceAnimation) {
+    if (widget.entranceAnimation && _entranceGate.claimStart()) {
       widget.controller.playAnimation(
         animationName: widget.animationName,
         loopCount: 1,
       );
-    } else {
+    } else if (!widget.entranceAnimation) {
       widget.controller.pauseAnimation();
     }
   }
@@ -117,7 +128,7 @@ class _Chart3DViewerState extends State<Chart3DViewer> {
 
   @override
   Widget build(BuildContext context) => Flutter3DViewer(
-    key: ValueKey(widget.src),
+    key: ValueKey((widget.src, widget.controller)),
     controller: widget.controller,
     src: widget.src,
     activeGestureInterceptor: widget.activeGestureInterceptor,

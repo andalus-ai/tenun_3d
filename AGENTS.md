@@ -10,5 +10,6 @@
 - Keep controller ownership in the chart widget. `Chart3DViewer` owns only its lifecycle binding and must detach listeners on dispose.
 - Do not serialize runtime visibility/listenable state into chart configuration JSON.
 - Every implemented 3D chart family must expose an optional `visibilityListenable` and pass it to `Chart3DViewer`.
-- The shared wrapper must not restart a completed entrance animation when visibility or `TickerMode` changes; preserve its progress across pauses.
+- The entrance animation is one-shot per loaded model. Do not call `playAnimation()` again on visibility or `TickerMode` resume unless the controller API explicitly guarantees frame-accurate resume.
+- Reset model-loaded and entrance-animation state when the source or controller is replaced.
 - Keep reduced-motion behavior and TickerMode gating consistent across all 3D chart families.

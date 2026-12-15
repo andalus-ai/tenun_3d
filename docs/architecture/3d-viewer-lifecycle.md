@@ -29,9 +29,16 @@ does not imply registry support.
 ## Controller behavior
 
 When inactive, the wrapper calls `pauseRotation()` and `pauseAnimation()`.
-When active, it applies the configured auto-rotation option and starts the
-entrance animation once for each loaded model. Visibility and TickerMode
-transitions must not replay a completed entrance animation.
+When active, it applies the configured auto-rotation option. The entrance
+animation is a one-shot per loaded model: the wrapper starts it at most once,
+and visibility or `TickerMode` transitions never issue another play command.
+The one-shot gate resets when the model source or controller is replaced.
+
+The controller's pause API preserves the current frame, but this wrapper does
+not assume that calling `playAnimation()` is a frame-accurate resume operation.
+Consequently, after a lifecycle pause the entrance animation is not restarted.
+Frame-accurate resume requires a controller API with explicit resume semantics
+and is intentionally not claimed by this integration.
 
 The wrapper intentionally does not call `stopRotation()`, because that API
 resets orientation rather than preserving the current camera state.
