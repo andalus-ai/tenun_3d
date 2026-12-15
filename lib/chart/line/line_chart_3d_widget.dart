@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../viewer/chart_3d_viewer.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:lite_3d_core/lite_3d_core.dart';
 import 'package:tenun_3d_core/tenun_3d_core.dart';
@@ -19,9 +20,12 @@ class Line3DChartWidget extends StatefulWidget {
     super.key,
     required this.config,
     this.onCategoryTap,
+    this.visibilityListenable,
   });
 
   final Line3DChartConfig config;
+  /// Optional host-provided visibility gate for offscreen/sliver embedding.
+  final ValueListenable<bool>? visibilityListenable;
   final ValueChanged<String>? onCategoryTap;
 
   @override
@@ -104,10 +108,13 @@ class _Line3DChartWidgetState extends State<Line3DChartWidget> {
     return Column(
       children: [
         Expanded(
-          child: Flutter3DViewer(
+          child: Chart3DViewer(
             key: ValueKey(_modelUrl),
             controller: _controller,
             src: _modelUrl!,
+            visibilityListenable: widget.visibilityListenable,
+            autoRotate: widget.config.autoRotate,
+            entranceAnimation: widget.config.entranceAnimation,
             activeGestureInterceptor: true,
             onLoad: (_) => _applyCamera(),
             onError: (err) =>
