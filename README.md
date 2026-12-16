@@ -176,5 +176,5 @@ lib/
     chart/waterfall_chart_3d_widget.dart Waterfall3DChartWidget
 example/pubspec.yaml                   runnable Flutter example package
 example/README.md                      workspace and run instructions
-example/lib/main.dart                  runnable gallery (12 chart examples)
+example/lib/main.dart                  runnable gallery (13 chart examples)
 ```
