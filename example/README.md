@@ -20,9 +20,11 @@ Keep these repositories on mutually compatible revisions.
 
 ## Run
 
-From this directory:
+From this directory, generate the platform runner folders once (or keep your
+app's existing platform folders), then resolve and run:
 
 ```sh
+flutter create --platforms android,ios,web,macos .
 flutter pub get
 flutter run -d <device-id>
 ```
