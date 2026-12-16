@@ -16,3 +16,11 @@
 - The entrance animation is one-shot per successful load. Do not call `playAnimation()` again on visibility or `TickerMode` resume unless the controller API explicitly guarantees frame-accurate resume.
 - Keep reduced-motion behavior and TickerMode gating consistent across all 3D chart families.
 - Treat upstream platform support as Android/iOS/Web stable and macOS beta; do not advertise Windows support until the dependency ships it.
+
+## 3D platform verification
+
+- Keep `example/lib/main.dart` runnable from the `example/` package; update its `pubspec.yaml` when adding direct imports.
+- The example currently relies on sibling checkouts for `tenun_3d_core` and `lite_3d_core` through the root package's path dependencies. Document this workspace requirement; do not silently replace local package dependencies with arbitrary hosted versions.
+- Keep the platform smoke procedure in `docs/testing/3d-platform-verification.md` synchronized with upstream dependency support.
+- Separate fake-controller unit-test evidence from real plugin/platform smoke-test evidence. Never claim native cleanup or platform verification based only on coordinator tests.
+- Record per-platform environment and results; unsupported targets remain blocked, not passed.

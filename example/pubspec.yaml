@@ -1,0 +1,23 @@
+name: tenun_3d_example
+description: Runnable example gallery for the Tenun 3D package.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tenun_core: ^0.1.3
+  tenun_3d:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
