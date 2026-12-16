@@ -2,7 +2,7 @@
 
 3D chart rendering for [`tenun_core`](https://pub.dev/packages/tenun_core), built the way the architecture
 note described it: **3D is another renderer, not another widget.** `bar3d`, `pie3d`, `heatmap3d`,
-`geo3d`, `map3d`, `line3d`, `scatter3d`, and `waterfall3d` are all registered into Tenun's normal
+`geo3d`, `map3d`, `line3d`, `scatter3d`, `waterfall3d`, `radar3d`, `area3d`, and `streamgraph3d` are all registered into Tenun's normal
 `ChartRegistry` / JSON pipeline exactly like any other chart type — the only thing that changes is what
 happens after layout.
 
@@ -42,6 +42,9 @@ Flutter3DViewer / Flutter3DController   (flutter_3d_controller, backed by <model
 - **`scatter3d`** — three independent continuous axes at once (`x`, `y`, `z`, each normalized on its own
   scale into the display cube), plus an optional 4th value mapped to marker size *and* color, and
   optional "drop line" tubes down to the ground plate for depth judgement.
+- **`radar3d`** — multi-series radar scorecards rendered as 3D spokes and value surfaces.
+- **`area3d`** — filled 3D ribbons under each series line.
+- **`streamgraph3d`** — stacked, baseline-centered 3D ribbons for flowing multi-series data.
 - **`waterfall3d`** — the enterprise/finance-reporting chart: cumulative/floating bars for revenue
   bridges, budget variance, and profit & loss walks. Categories are either **totals** (absolute values,
   anchored to a shared zero baseline) or **deltas** (floating from the running total before to the
@@ -138,7 +141,7 @@ TenunChartFromJson(
 )
 ```
 
-`example/lib/main.dart` is a small gallery covering all seven chart types end to end.
+`example/lib/main.dart` is a gallery covering all implemented chart families. See [`example/README.md`](example/README.md) for workspace checkout and run instructions, and [`docs/testing/3d-platform-verification.md`](docs/testing/3d-platform-verification.md) for the platform smoke matrix.
 
 ## Files
 
@@ -171,5 +174,7 @@ lib/
     chart/scatter_chart_3d_widget.dart Scatter3DChartWidget
     chart/waterfall_chart_3d_config.dart Waterfall3DChartConfig
     chart/waterfall_chart_3d_widget.dart Waterfall3DChartWidget
-example/lib/main.dart                  runnable gallery (8 examples)
+example/pubspec.yaml                   runnable Flutter example package
+example/README.md                      workspace and run instructions
+example/lib/main.dart                  runnable gallery (12 chart examples)
 ```
